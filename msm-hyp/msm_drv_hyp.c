@@ -707,6 +707,12 @@ static int _msm_hyp_connector_init_caps(
 		case PANEL_ROTATE_NONE:
 			snprintf(buf, sizeof(buf), "%s", "none");
 			break;
+		case PANEL_ROTATE_90:
+			snprintf(buf, sizeof(buf), "%s", "rot 90");
+			break;
+		case PANEL_ROTATE_270:
+			snprintf(buf, sizeof(buf), "%s", "rot 270");
+			break;
 		case PANEL_ROTATE_180:
 			snprintf(buf, sizeof(buf), "%s", "horz & vert flip");
 			break;
@@ -2202,8 +2208,6 @@ void msm_hyp_crtc_commit_done(struct drm_crtc *crtc)
 	dev = crtc->dev;
 	vblank = &dev->vblank[pipe];
 
-	complete_all(&c->commit_done);
-
 	/* signal output fence */
 	msm_hyp_fence_signal(c->output_fence);
 
@@ -2233,6 +2237,8 @@ void msm_hyp_crtc_commit_done(struct drm_crtc *crtc)
 		crtc->state->event = NULL;
 	}
 	spin_unlock(&dev->event_lock);
+
+	complete_all(&c->commit_done);
 
 	HYP_ATRACE_END(__func__);
 
